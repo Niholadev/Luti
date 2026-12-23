@@ -1,2 +1,9 @@
 2026-12-23 10:36:21,977 | INFO | Luti application started.
 2026-12-23 10:36:39,775 | INFO | Luti application stopped.
+2026-12-23 10:53:30,338 | INFO | Luti application started.
+2026-12-23 10:53:33,974 | INFO | Received command: help
+2026-12-23 10:53:40,326 | INFO | Received command: status
+2026-12-23 10:54:35,614 | INFO | Received command: hide
+2026-12-23 10:54:35,615 | WARNING | Unknown command: hide
+2026-12-23 10:55:04,395 | INFO | Received command: version
+2026-12-23 10:55:20,051 | INFO | Luti application stopped.

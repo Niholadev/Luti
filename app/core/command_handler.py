@@ -1,6 +1,7 @@
 class CommandHandler:
     def __init__(self, application):
         self.application = application
+        self.logger = application.logger
 
         self.commands = {
             "help": self.show_help,
@@ -16,11 +17,22 @@ class CommandHandler:
         if not command:
             return
 
+        self.logger.info("Received command: %s", command)
+
         action = self.commands.get(command)
 
         if action:
-            action()
+            try:
+                action()
+
+            except Exception:
+                self.logger.exception(
+                    "Error while executing command: %s", command
+                )
+                print("Something went wrong while executing that command.")
+
         else:
+            self.logger.warning("Unknown command: %s", command)
             print("Unknown command. Type 'help' to see commands.")
 
     def show_help(self):
