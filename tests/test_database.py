@@ -40,10 +40,12 @@ class TestDatabase(unittest.TestCase):
 
             self.assertIsNotNone(table_row)
             self.assertEqual(table_row["name"], "tasks")
-            self.assertEqual(len(migration_rows), 1)
-            self.assertEqual(migration_rows[0]["version"], 1)
             self.assertEqual(
-                migration_rows[0]["description"], "create_tasks_table"
+                [(row["version"], row["description"]) for row in migration_rows],
+                [
+                    (1, "create_tasks_table"),
+                    (2, "create_settings_table"),
+                ],
             )
         finally:
             connection.close()
@@ -59,7 +61,7 @@ class TestDatabase(unittest.TestCase):
                 "SELECT COUNT(*) AS total FROM schema_migrations"
             ).fetchone()["total"]
 
-            self.assertEqual(count, 1)
+            self.assertEqual(count, 2)
         finally:
             connection.close()
 

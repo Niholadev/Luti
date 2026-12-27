@@ -28,6 +28,19 @@ MIGRATIONS = [
             """,
         ),
     ),
+    (
+        2,
+        "create_settings_table",
+        (
+            """
+            CREATE TABLE IF NOT EXISTS settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+            """,
+        ),
+    ),
 ]
 
 
