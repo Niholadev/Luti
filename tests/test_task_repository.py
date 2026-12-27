@@ -1,32 +1,21 @@
 
-import unittest
 import sqlite3
+import unittest
 
-from app.productivity.models import Task
+from app.database.connection import apply_migrations, get_connection
+from app.productivity.models import Project, Task
+from app.productivity.project_repository import ProjectRepository
 from app.productivity.repository import TaskRepository
 
 
 class TestTaskRepository(unittest.TestCase):
 
     def setUp(self):
-        self.connection = sqlite3.connect(":memory:")
-        self.connection.row_factory = sqlite3.Row
-
-        self.connection.execute("""
-            CREATE TABLE tasks (
-                id TEXT PRIMARY KEY,
-                title TEXT NOT NULL,
-                description TEXT NOT NULL DEFAULT '',
-                status TEXT NOT NULL,
-                priority TEXT NOT NULL,
-                due_at TEXT,
-                created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL,
-                completed_at TEXT
-            )
-        """)
+        self.connection = get_connection(":memory:")
+        apply_migrations(self.connection)
 
         self.repository = TaskRepository(self.connection)
+        self.project_repository = ProjectRepository(self.connection)
 
     def tearDown(self):
         self.connection.close()
@@ -107,6 +96,45 @@ class TestTaskRepository(unittest.TestCase):
         result = self.repository.delete("nonexistent-id")
 
         self.assertFalse(result)
+
+    def test_link_and_filter_tasks_by_project(self):
+        project_one = Project(name="Project One")
+        project_two = Project(name="Project Two")
+        self.project_repository.add(project_one)
+        self.project_repository.add(project_two)
+
+        task_one = Task(title="Task A", project_id=project_one.id)
+        task_two = Task(title="Task B", project_id=project_two.id)
+        task_unassigned = Task(title="Task C")
+
+        self.repository.add(task_one)
+        self.repository.add(task_two)
+        self.repository.add(task_unassigned)
+
+        project_one_tasks = self.repository.get_by_project(project_one.id)
+
+        self.assertEqual([task.id for task in project_one_tasks], [task_one.id])
+        self.assertEqual(project_one_tasks[0].project_id, project_one.id)
+        self.assertIsNone(self.repository.get_by_id(task_unassigned.id).project_id)
+
+    def test_task_rejects_nonexistent_project_id(self):
+        task = Task(title="Orphan", project_id="nonexistent-project")
+
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.repository.add(task)
+
+    def test_deleting_project_sets_task_project_id_to_null(self):
+        project = Project(name="Temporary")
+        self.project_repository.add(project)
+
+        task = Task(title="Keep this task", project_id=project.id)
+        self.repository.add(task)
+
+        self.assertTrue(self.project_repository.delete(project.id))
+
+        reloaded = self.repository.get_by_id(task.id)
+        self.assertIsNotNone(reloaded)
+        self.assertIsNone(reloaded.project_id)
 
 
 if __name__ == "__main__":

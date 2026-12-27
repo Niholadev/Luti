@@ -26,6 +26,7 @@ class Task:
     priority: TaskPriority = TaskPriority.NORMAL
 
     due_at: datetime | None = None
+    project_id: str | None = None
 
     created_at: datetime = field(
         default_factory=lambda: datetime.now(timezone.utc)

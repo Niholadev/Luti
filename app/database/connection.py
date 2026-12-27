@@ -67,6 +67,16 @@ MIGRATIONS = [
             """,
         ),
     ),
+    (
+        4,
+        "add_project_id_to_tasks",
+        (
+            """
+            ALTER TABLE tasks
+            ADD COLUMN project_id TEXT REFERENCES projects(id) ON DELETE SET NULL
+            """,
+        ),
+    ),
 ]
 
 

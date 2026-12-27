@@ -46,6 +46,7 @@ class TestDatabase(unittest.TestCase):
                     (1, "create_tasks_table"),
                     (2, "create_settings_table"),
                     (3, "create_projects_and_decisions_tables"),
+                    (4, "add_project_id_to_tasks"),
                 ],
             )
         finally:
@@ -62,7 +63,7 @@ class TestDatabase(unittest.TestCase):
                 "SELECT COUNT(*) AS total FROM schema_migrations"
             ).fetchone()["total"]
 
-            self.assertEqual(count, 3)
+            self.assertEqual(count, 4)
         finally:
             connection.close()
 
@@ -112,12 +113,13 @@ class TestDatabase(unittest.TestCase):
         connection = get_connection(self.db_path)
         try:
             row = connection.execute(
-                "SELECT id, title, description FROM tasks WHERE id = 'task-1'"
+                "SELECT id, title, description, project_id FROM tasks WHERE id = 'task-1'"
             ).fetchone()
 
             self.assertIsNotNone(row)
             self.assertEqual(row["title"], "Existing task")
             self.assertEqual(row["description"], "Keep me")
+            self.assertIsNone(row["project_id"])
         finally:
             connection.close()
 

@@ -19,11 +19,12 @@ class TaskRepository:
                 status,
                 priority,
                 due_at,
+                project_id,
                 created_at,
                 updated_at,
                 completed_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 task.id,
@@ -32,6 +33,7 @@ class TaskRepository:
                 task.status.value,
                 task.priority.value,
                 task.due_at.isoformat() if task.due_at else None,
+                task.project_id,
                 task.created_at.isoformat(),
                 task.updated_at.isoformat(),
                 task.completed_at.isoformat() if task.completed_at else None,
@@ -63,6 +65,7 @@ class TaskRepository:
             priority=TaskPriority(row["priority"]),
             due_at=datetime.fromisoformat(row["due_at"])
             if row["due_at"] else None,
+            project_id=row["project_id"],
             created_at=datetime.fromisoformat(row["created_at"]),
             updated_at=datetime.fromisoformat(row["updated_at"]),
             completed_at=datetime.fromisoformat(row["completed_at"])
@@ -79,6 +82,18 @@ class TaskRepository:
 
         return [self._row_to_task(row) for row in results]
 
+    def get_by_project(self, project_id):
+        results = self.connection.execute(
+            """
+            SELECT * FROM tasks
+            WHERE project_id = ?
+            ORDER BY created_at DESC
+            """,
+            (project_id,)
+        ).fetchall()
+
+        return [self._row_to_task(row) for row in results]
+
     def update(self, task):
         task.updated_at = datetime.now(timezone.utc)
 
@@ -91,6 +106,7 @@ class TaskRepository:
                 status = ?,
                 priority = ?,
                 due_at = ?,
+                project_id = ?,
                 updated_at = ?,
                 completed_at = ?
             WHERE id = ?
@@ -101,6 +117,7 @@ class TaskRepository:
                 task.status.value,
                 task.priority.value,
                 task.due_at.isoformat() if task.due_at else None,
+                task.project_id,
                 task.updated_at.isoformat(),
                 task.completed_at.isoformat() if task.completed_at else None,
                 task.id,
