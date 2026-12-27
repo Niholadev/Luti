@@ -1,0 +1,103 @@
+import asyncio
+import unittest
+
+from fastapi.testclient import TestClient
+
+from app.core.config import AppConfig
+from app.server.app import create_app
+from app.server.ws_manager import ConnectionManager
+
+
+class _FakeWebSocket:
+
+    def __init__(self, fail_on_send=False):
+        self.fail_on_send = fail_on_send
+        self.accepted = False
+        self.sent_messages = []
+
+    async def accept(self):
+        self.accepted = True
+
+    async def send_json(self, message):
+        if self.fail_on_send:
+            raise RuntimeError("Socket closed")
+        self.sent_messages.append(message)
+
+
+class TestServerBridge(unittest.TestCase):
+
+    def setUp(self):
+        self.app = create_app()
+        self.client = TestClient(self.app)
+
+    def test_health_endpoint(self):
+        response = self.client.get("/health")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {
+                "status": "ok",
+                "app": AppConfig.APP_NAME,
+                "version": AppConfig.VERSION,
+            },
+        )
+
+    def test_websocket_handshake_and_valid_json_ack(self):
+        with self.client.websocket_connect("/ws") as websocket:
+            welcome = websocket.receive_json()
+            self.assertEqual(
+                welcome,
+                {
+                    "type": "connected",
+                    "app": AppConfig.APP_NAME,
+                    "version": AppConfig.VERSION,
+                },
+            )
+
+            websocket.send_json({"type": "ping", "value": 1})
+            reply = websocket.receive_json()
+            self.assertEqual(
+                reply,
+                {
+                    "type": "ack",
+                    "received": {"type": "ping", "value": 1},
+                },
+            )
+
+    def test_websocket_rejects_invalid_and_non_object_json(self):
+        with self.client.websocket_connect("/ws") as websocket:
+            websocket.receive_json()  # welcome
+
+            websocket.send_text("{not valid json")
+            error = websocket.receive_json()
+            self.assertEqual(error["type"], "error")
+            self.assertEqual(error["message"], "Invalid JSON message.")
+
+            websocket.send_text("[1, 2, 3]")
+            error = websocket.receive_json()
+            self.assertEqual(error["type"], "error")
+            self.assertEqual(error["message"], "Message must be a JSON object.")
+
+    def test_connection_manager_broadcast_and_disconnect_cleanup(self):
+        async def run_scenario():
+            manager = ConnectionManager()
+            healthy = _FakeWebSocket()
+            broken = _FakeWebSocket(fail_on_send=True)
+
+            await manager.connect(healthy)
+            await manager.connect(broken)
+
+            await manager.broadcast_json({"type": "animation", "state": "happy"})
+
+            self.assertEqual(
+                healthy.sent_messages,
+                [{"type": "animation", "state": "happy"}],
+            )
+            self.assertEqual(manager.active_connections, [healthy])
+
+        asyncio.run(run_scenario())
+
+
+if __name__ == "__main__":
+    unittest.main()
