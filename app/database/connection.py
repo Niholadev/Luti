@@ -41,6 +41,32 @@ MIGRATIONS = [
             """,
         ),
     ),
+    (
+        3,
+        "create_projects_and_decisions_tables",
+        (
+            """
+            CREATE TABLE IF NOT EXISTS projects (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                objective TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL,
+                progress_note TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS project_decisions (
+                id TEXT PRIMARY KEY,
+                project_id TEXT NOT NULL,
+                decision TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+            )
+            """,
+        ),
+    ),
 ]
 
 

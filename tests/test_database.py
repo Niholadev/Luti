@@ -45,6 +45,7 @@ class TestDatabase(unittest.TestCase):
                 [
                     (1, "create_tasks_table"),
                     (2, "create_settings_table"),
+                    (3, "create_projects_and_decisions_tables"),
                 ],
             )
         finally:
@@ -61,7 +62,7 @@ class TestDatabase(unittest.TestCase):
                 "SELECT COUNT(*) AS total FROM schema_migrations"
             ).fetchone()["total"]
 
-            self.assertEqual(count, 2)
+            self.assertEqual(count, 3)
         finally:
             connection.close()
 

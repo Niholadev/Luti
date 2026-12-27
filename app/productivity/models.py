@@ -42,3 +42,56 @@ class Task:
 
         if not self.title:
             raise ValueError("Task title cannot be empty.")
+
+
+class ProjectStatus(Enum):
+    ACTIVE = "active"
+    COMPLETED = "completed"
+    ARCHIVED = "archived"
+
+
+@dataclass
+class Project:
+    name: str
+    objective: str = ""
+    progress_note: str = ""
+
+    id: str = field(default_factory=lambda: str(uuid4()))
+
+    status: ProjectStatus = ProjectStatus.ACTIVE
+
+    created_at: datetime = field(
+        default_factory=lambda: datetime.now(timezone.utc)
+    )
+
+    updated_at: datetime = field(
+        default_factory=lambda: datetime.now(timezone.utc)
+    )
+
+    def __post_init__(self):
+        self.name = self.name.strip()
+
+        if not self.name:
+            raise ValueError("Project name cannot be empty.")
+
+
+@dataclass
+class ProjectDecision:
+    project_id: str
+    decision: str
+
+    id: str = field(default_factory=lambda: str(uuid4()))
+
+    created_at: datetime = field(
+        default_factory=lambda: datetime.now(timezone.utc)
+    )
+
+    def __post_init__(self):
+        self.project_id = self.project_id.strip()
+        self.decision = self.decision.strip()
+
+        if not self.project_id:
+            raise ValueError("Project decision requires a project_id.")
+
+        if not self.decision:
+            raise ValueError("Project decision cannot be empty.")
