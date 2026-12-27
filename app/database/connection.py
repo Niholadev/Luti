@@ -1,4 +1,4 @@
-
+from datetime import datetime, timezone
 import sqlite3
 from pathlib import Path
 
@@ -6,24 +6,14 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 DATABASE_DIRECTORY = PROJECT_ROOT / "data"
-DATABASE_DIRECTORY.mkdir(exist_ok=True)
-
 DATABASE_PATH = DATABASE_DIRECTORY / "luti.db"
 
-
-def get_connection():
-    connection = sqlite3.connect(DATABASE_PATH)
-
-    connection.row_factory = sqlite3.Row
-
-    return connection
-
-
-def initialize_database():
-    connection = get_connection()
-
-    try:
-        connection.execute("""
+MIGRATIONS = [
+    (
+        1,
+        "create_tasks_table",
+        (
+            """
             CREATE TABLE IF NOT EXISTS tasks (
                 id TEXT PRIMARY KEY,
                 title TEXT NOT NULL,
@@ -35,10 +25,72 @@ def initialize_database():
                 updated_at TEXT NOT NULL,
                 completed_at TEXT
             )
-        """)
+            """,
+        ),
+    ),
+]
 
-        connection.commit()
 
+def get_connection(db_path=None):
+    if db_path == ":memory:":
+        connection = sqlite3.connect(":memory:")
+    else:
+        target_path = Path(db_path) if db_path is not None else DATABASE_PATH
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        connection = sqlite3.connect(target_path)
+
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
+
+    return connection
+
+
+def _ensure_migrations_table(connection):
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS schema_migrations (
+            version INTEGER PRIMARY KEY,
+            description TEXT NOT NULL,
+            applied_at TEXT NOT NULL
+        )
+    """)
+
+
+def apply_migrations(connection):
+    _ensure_migrations_table(connection)
+
+    applied_versions = {
+        row["version"]
+        for row in connection.execute(
+            "SELECT version FROM schema_migrations"
+        ).fetchall()
+    }
+
+    for version, description, statements in sorted(
+        MIGRATIONS, key=lambda migration: migration[0]
+    ):
+        if version in applied_versions:
+            continue
+
+        applied_at = datetime.now(timezone.utc).isoformat()
+
+        with connection:
+            for statement in statements:
+                connection.execute(statement)
+
+            connection.execute(
+                """
+                INSERT INTO schema_migrations (version, description, applied_at)
+                VALUES (?, ?, ?)
+                """,
+                (version, description, applied_at),
+            )
+
+
+def initialize_database(db_path=None):
+    connection = get_connection(db_path)
+
+    try:
+        apply_migrations(connection)
     finally:
         connection.close()
 
