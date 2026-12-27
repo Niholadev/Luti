@@ -30,6 +30,22 @@ class TestServerBridge(unittest.TestCase):
         self.app = create_app()
         self.client = TestClient(self.app)
 
+    def test_root_endpoint(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {
+                "app": AppConfig.APP_NAME,
+                "version": AppConfig.VERSION,
+                "status": "ok",
+                "health": "/health",
+                "docs": "/docs",
+                "websocket": "/ws",
+            },
+        )
+
     def test_health_endpoint(self):
         response = self.client.get("/health")
 
@@ -43,6 +59,44 @@ class TestServerBridge(unittest.TestCase):
             },
         )
 
+    def test_character_state_get_update_and_broadcast(self):
+        initial = self.client.get("/character/state")
+        self.assertEqual(initial.status_code, 200)
+        self.assertEqual(initial.json(), {"state": "idle"})
+
+        with self.client.websocket_connect("/ws") as websocket:
+            welcome = websocket.receive_json()
+            self.assertEqual(welcome["state"], "idle")
+
+            updated = self.client.post(
+                "/character/state",
+                json={"state": "happy"},
+            )
+            self.assertEqual(updated.status_code, 200)
+            self.assertEqual(updated.json(), {"state": "happy"})
+
+            event = websocket.receive_json()
+            self.assertEqual(
+                event,
+                {"type": "animation", "state": "happy"},
+            )
+
+        with self.client.websocket_connect("/ws") as reconnected:
+            welcome = reconnected.receive_json()
+            self.assertEqual(welcome["state"], "happy")
+
+    def test_character_state_rejects_invalid_state(self):
+        response = self.client.post(
+            "/character/state",
+            json={"state": "flying"},
+        )
+
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            self.client.get("/character/state").json(),
+            {"state": "idle"},
+        )
+
     def test_websocket_handshake_and_valid_json_ack(self):
         with self.client.websocket_connect("/ws") as websocket:
             welcome = websocket.receive_json()
@@ -52,6 +106,7 @@ class TestServerBridge(unittest.TestCase):
                     "type": "connected",
                     "app": AppConfig.APP_NAME,
                     "version": AppConfig.VERSION,
+                    "state": "idle",
                 },
             )
 

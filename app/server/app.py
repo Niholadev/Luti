@@ -1,10 +1,19 @@
 import json
+from typing import Literal
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from pydantic import BaseModel
 
 from app.core.config import AppConfig
 from app.core.logger import setup_logger
 from app.server.ws_manager import ConnectionManager
+
+
+CharacterState = Literal["idle", "happy", "sleeping"]
+
+
+class CharacterStateUpdate(BaseModel):
+    state: CharacterState
 
 
 def create_app():
@@ -19,6 +28,18 @@ def create_app():
 
     app.state.logger = logger
     app.state.ws_manager = ws_manager
+    app.state.character_state = "idle"
+
+    @app.get("/")
+    async def root():
+        return {
+            "app": AppConfig.APP_NAME,
+            "version": AppConfig.VERSION,
+            "status": "ok",
+            "health": "/health",
+            "docs": "/docs",
+            "websocket": "/ws",
+        }
 
     @app.get("/health")
     async def health():
@@ -27,6 +48,24 @@ def create_app():
             "app": AppConfig.APP_NAME,
             "version": AppConfig.VERSION,
         }
+
+    @app.get("/character/state")
+    async def get_character_state():
+        return {"state": app.state.character_state}
+
+    @app.post("/character/state")
+    async def set_character_state(update: CharacterStateUpdate):
+        app.state.character_state = update.state
+        logger.info("Character state changed to: %s", update.state)
+
+        await ws_manager.broadcast_json(
+            {
+                "type": "animation",
+                "state": update.state,
+            }
+        )
+
+        return {"state": update.state}
 
     @app.websocket("/ws")
     async def websocket_endpoint(websocket: WebSocket):
@@ -39,6 +78,7 @@ def create_app():
                     "type": "connected",
                     "app": AppConfig.APP_NAME,
                     "version": AppConfig.VERSION,
+                    "state": app.state.character_state,
                 }
             )
 

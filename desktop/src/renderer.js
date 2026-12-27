@@ -156,3 +156,52 @@ window.addEventListener("keydown", (event) => {
             break;
     }
 });
+
+// ==========================================
+// 10. BACKEND WEBSOCKET BRIDGE
+// ==========================================
+
+const BACKEND_WS_URL = "ws://127.0.0.1:8765/ws";
+const RECONNECT_DELAY_MS = 3000;
+
+let reconnectTimer = null;
+
+function connectBackend() {
+    const socket = new WebSocket(BACKEND_WS_URL);
+
+    socket.addEventListener("open", () => {
+        console.log("Connected to Luti backend.");
+    });
+
+    socket.addEventListener("message", (event) => {
+        let message;
+
+        try {
+            message = JSON.parse(event.data);
+        } catch {
+            console.warn("Ignoring invalid JSON from backend.");
+            return;
+        }
+
+        if (
+            (message.type === "connected" || message.type === "animation") &&
+            typeof message.state === "string"
+        ) {
+            animationController.setState(message.state);
+        }
+    });
+
+    socket.addEventListener("error", () => {
+        socket.close();
+    });
+
+    socket.addEventListener("close", () => {
+        if (reconnectTimer !== null) {
+            clearTimeout(reconnectTimer);
+        }
+
+        reconnectTimer = setTimeout(connectBackend, RECONNECT_DELAY_MS);
+    });
+}
+
+connectBackend();
