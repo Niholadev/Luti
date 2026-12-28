@@ -6,6 +6,8 @@ from pydantic import BaseModel
 
 from app.core.config import AppConfig
 from app.core.logger import setup_logger
+from app.database.connection import initialize_database
+from app.server.routes.settings import router as settings_router
 from app.server.ws_manager import ConnectionManager
 
 
@@ -16,7 +18,9 @@ class CharacterStateUpdate(BaseModel):
     state: CharacterState
 
 
-def create_app():
+def create_app(db_path=None):
+    initialize_database(db_path)
+
     app = FastAPI(
         title=AppConfig.APP_NAME,
         version=AppConfig.VERSION,
@@ -26,9 +30,12 @@ def create_app():
     logger = setup_logger()
     ws_manager = ConnectionManager()
 
+    app.state.db_path = db_path
     app.state.logger = logger
     app.state.ws_manager = ws_manager
     app.state.character_state = "idle"
+
+    app.include_router(settings_router)
 
     @app.get("/")
     async def root():

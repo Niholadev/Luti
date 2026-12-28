@@ -1,4 +1,6 @@
 import asyncio
+from pathlib import Path
+import tempfile
 import unittest
 
 from fastapi.testclient import TestClient
@@ -27,8 +29,13 @@ class _FakeWebSocket:
 class TestServerBridge(unittest.TestCase):
 
     def setUp(self):
-        self.app = create_app()
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.db_path = Path(self.temp_dir.name) / "test_luti.db"
+        self.app = create_app(db_path=self.db_path)
         self.client = TestClient(self.app)
+
+    def tearDown(self):
+        self.temp_dir.cleanup()
 
     def test_root_endpoint(self):
         response = self.client.get("/")
