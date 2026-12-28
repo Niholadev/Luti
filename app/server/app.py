@@ -14,6 +14,7 @@ from app.core.logger import setup_logger
 from app.core.settings import SettingsRepository
 from app.database.connection import get_connection, initialize_database
 from app.server.routes.chat import router as chat_router
+from app.server.routes.memories import router as memories_router
 from app.server.routes.projects import router as projects_router
 from app.server.routes.reminders import router as reminders_router
 from app.server.routes.settings import router as settings_router
@@ -67,6 +68,7 @@ def create_app(db_path=None, ai_provider=None):
     app.include_router(projects_router)
     app.include_router(tasks_router)
     app.include_router(reminders_router)
+    app.include_router(memories_router)
     app.include_router(chat_router)
 
     @app.get("/")

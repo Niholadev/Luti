@@ -97,6 +97,25 @@ MIGRATIONS = [
             """,
         ),
     ),
+    (
+        6,
+        "create_memories_table",
+        (
+            """
+            CREATE TABLE IF NOT EXISTS memories (
+                id TEXT PRIMARY KEY,
+                content TEXT NOT NULL,
+                category TEXT NOT NULL DEFAULT 'general',
+                source TEXT NOT NULL DEFAULT 'user',
+                reason TEXT NOT NULL DEFAULT '',
+                is_sensitive INTEGER NOT NULL DEFAULT 0,
+                permission_granted INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+            """,
+        ),
+    ),
 ]
 
 
