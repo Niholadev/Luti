@@ -77,6 +77,26 @@ MIGRATIONS = [
             """,
         ),
     ),
+    (
+        5,
+        "create_reminders_table",
+        (
+            """
+            CREATE TABLE IF NOT EXISTS reminders (
+                id TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                message TEXT NOT NULL DEFAULT '',
+                remind_at TEXT NOT NULL,
+                status TEXT NOT NULL,
+                task_id TEXT,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                triggered_at TEXT,
+                FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE SET NULL
+            )
+            """,
+        ),
+    ),
 ]
 
 

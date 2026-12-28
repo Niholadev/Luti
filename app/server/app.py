@@ -8,6 +8,7 @@ from app.core.config import AppConfig
 from app.core.logger import setup_logger
 from app.database.connection import initialize_database
 from app.server.routes.projects import router as projects_router
+from app.server.routes.reminders import router as reminders_router
 from app.server.routes.settings import router as settings_router
 from app.server.routes.tasks import router as tasks_router
 from app.server.ws_manager import ConnectionManager
@@ -40,6 +41,7 @@ def create_app(db_path=None):
     app.include_router(settings_router)
     app.include_router(projects_router)
     app.include_router(tasks_router)
+    app.include_router(reminders_router)
 
     @app.get("/")
     async def root():
