@@ -4,9 +4,16 @@ from typing import Literal
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 
+from app.ai.ollama_provider import (
+    DEFAULT_OLLAMA_MODEL,
+    DEFAULT_OLLAMA_URL,
+    OllamaProvider,
+)
 from app.core.config import AppConfig
 from app.core.logger import setup_logger
-from app.database.connection import initialize_database
+from app.core.settings import SettingsRepository
+from app.database.connection import get_connection, initialize_database
+from app.server.routes.chat import router as chat_router
 from app.server.routes.projects import router as projects_router
 from app.server.routes.reminders import router as reminders_router
 from app.server.routes.settings import router as settings_router
@@ -21,7 +28,20 @@ class CharacterStateUpdate(BaseModel):
     state: CharacterState
 
 
-def create_app(db_path=None):
+def _build_default_ai_provider(db_path):
+    connection = get_connection(db_path)
+
+    try:
+        settings = SettingsRepository(connection)
+        base_url = settings.get("ai.ollama.base_url", DEFAULT_OLLAMA_URL)
+        model = settings.get("ai.ollama.model", DEFAULT_OLLAMA_MODEL)
+    finally:
+        connection.close()
+
+    return OllamaProvider(base_url=base_url, default_model=model)
+
+
+def create_app(db_path=None, ai_provider=None):
     initialize_database(db_path)
 
     app = FastAPI(
@@ -37,11 +57,17 @@ def create_app(db_path=None):
     app.state.logger = logger
     app.state.ws_manager = ws_manager
     app.state.character_state = "idle"
+    app.state.ai_provider = (
+        ai_provider
+        if ai_provider is not None
+        else _build_default_ai_provider(db_path)
+    )
 
     app.include_router(settings_router)
     app.include_router(projects_router)
     app.include_router(tasks_router)
     app.include_router(reminders_router)
+    app.include_router(chat_router)
 
     @app.get("/")
     async def root():
