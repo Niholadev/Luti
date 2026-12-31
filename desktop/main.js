@@ -5,8 +5,11 @@ const path = require("path");
 
 function createWindow() {
     const window = new BrowserWindow({
-        width: 1000,
-        height: 700,
+        width: 1180,
+        height: 740,
+        minWidth: 920,
+        minHeight: 620,
+        backgroundColor: "#0B162C",
         title: "Luti",
         webPreferences: {
             contextIsolation: true,

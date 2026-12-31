@@ -54,9 +54,16 @@ class TestServerBridge(unittest.TestCase):
         )
 
     def test_health_endpoint(self):
-        response = self.client.get("/health")
+        response = self.client.get(
+            "/health",
+            headers={"Origin": "http://localhost:5173"},
+        )
 
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.headers.get("access-control-allow-origin"),
+            "http://localhost:5173",
+        )
         self.assertEqual(
             response.json(),
             {

@@ -1,38 +1,60 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Luti Desktop Companion</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html,
-        body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: #f3f0e9;
-        }
-
-        canvas {
-            display: block;
-        }
-    </style>
+    <link rel="stylesheet" href="/src/styles.css">
 </head>
-
 <body>
+    <div id="app">
+        <section id="stage" aria-label="Luti 3D Companion">
+            <header class="stage-header">
+                <div class="brand">
+                    <span class="brand-badge" aria-hidden="true">L</span>
+                    <div>
+                        <h1 class="brand-title">Luti</h1>
+                        <p class="brand-subtitle">Desktop Companion</p>
+                    </div>
+                </div>
+                <span id="connection-pill" class="pill pill-offline">
+                    <span class="pill-dot"></span>
+                    <span id="connection-label">Offline</span>
+                </span>
+            </header>
+
+            <div id="dog-viewport">
+                <div class="stage-glow" aria-hidden="true"></div>
+            </div>
+
+            <footer class="stage-controls">
+                <div class="state-group" role="group" aria-label="Character mood">
+                    <button type="button" class="chip-btn active" data-state="idle">Idle</button>
+                    <button type="button" class="chip-btn" data-state="happy">Happy</button>
+                    <button type="button" class="chip-btn" data-state="sleeping">Sleeping</button>
+                </div>
+                <button type="button" id="quiet-mode-btn" class="quiet-btn" aria-pressed="false">
+                    Quiet Mode: Off
+                </button>
+            </footer>
+        </section>
+
+        <aside id="panel" aria-label="Luti Workspace">
+            <nav class="tab-bar" role="tablist" aria-label="Workspace sections">
+                <button type="button" class="tab-btn active" role="tab" data-tab="chat">Chat</button>
+                <button type="button" class="tab-btn" role="tab" data-tab="tasks">Tasks</button>
+                <button type="button" class="tab-btn" role="tab" data-tab="projects">Projects</button>
+                <button type="button" class="tab-btn" role="tab" data-tab="reminders">Reminders</button>
+                <button type="button" class="tab-btn" role="tab" data-tab="memories">Memories</button>
+                <button type="button" class="tab-btn" role="tab" data-tab="settings">Settings</button>
+            </nav>
+
+            <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+            <main id="panel-content" class="panel-content"></main>
+        </aside>
+    </div>
+
     <script type="module" src="/src/renderer.js"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@ import json
 from typing import Literal
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.ai.ollama_provider import (
@@ -50,6 +51,17 @@ def create_app(db_path=None, ai_provider=None):
         title=AppConfig.APP_NAME,
         version=AppConfig.VERSION,
         description=AppConfig.DESCRIPTION,
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+        ],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
     )
 
     logger = setup_logger()
