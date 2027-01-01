@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="luti-g" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A9A3EF"/>
+      <stop offset="100%" stop-color="#57DDF2"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#101426"/>
+  <path d="M16 14L25 24C29.5 22 34.5 22 39 24L48 14L50 31C51 42 43 50 32 50C21 50 13 42 14 31L16 14Z" fill="#19233E" stroke="url(#luti-g)" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="25" cy="34" r="4.5" stroke="#57DDF2" stroke-width="2.2" fill="#101426"/>
+  <circle cx="39" cy="34" r="4.5" stroke="#57DDF2" stroke-width="2.2" fill="#101426"/>
+  <path d="M29.5 34H34.5" stroke="#A9A3EF" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M29 41.5L32 44L35 41.5" stroke="#F5F7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

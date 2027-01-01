@@ -1,0 +1,30 @@
+:root {
+  --luti-navy: #101426;
+  --luti-navy-deep: #0b0e1c;
+  --luti-card: #19233e;
+  --luti-card-soft: #1f2b4b;
+  --luti-border: rgba(255, 255, 255, 0.12);
+  --luti-border-strong: rgba(255, 255, 255, 0.22);
+
+  --luti-text: #f5f7ff;
+  --luti-muted: #b2bdd4;
+  --luti-lavender: #a9a3ef;
+  --luti-lavender-ink: #4845a6;
+  --luti-sky: #8bc8f4;
+  --luti-cyan: #57ddf2;
+
+  --luti-light: #f5f7ff;
+  --luti-light-border: #d5d8ef;
+  --luti-light-muted: #4e557d;
+
+  --luti-success: #5be4a8;
+  --luti-warning: #ffd166;
+  --luti-error: #ff7b8a;
+
+  --luti-gradient: linear-gradient(100deg, #a9a3ef 0%, #57ddf2 100%);
+  --luti-font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --luti-font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --luti-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  color-scheme: dark;
+}

@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./animations.css";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--luti-navy);
+    color: var(--luti-text);
+    font-family: var(--luti-font-sans);
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--luti-navy);
+    color: var(--luti-text);
+    font-family: var(--luti-font-sans);
+    line-height: 1.7;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--luti-font-display);
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+  }
+
+  section[id] {
+    scroll-margin-top: 84px;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid var(--luti-cyan);
+    outline-offset: 3px;
+  }
+}
+
+.font-display {
+  font-family: var(--luti-font-display);
+}
+
+.font-mono-label {
+  font-family: var(--luti-font-mono);
+}
+
+.luti-gradient-bg {
+  background: var(--luti-gradient);
+}
